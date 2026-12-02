@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A · Split Desk</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0F7B5F}a:hover{color:#0B5E48}
+.fld{width:100%;box-sizing:border-box;border:1px solid #D7DBE2;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;color:#1B2333;background:#FFFFFF;resize:vertical}
+.fld:focus{outline:2px solid #0F7B5F;outline-offset:-1px}
+.ib{width:36px;height:36px;flex-shrink:0;border:0;border-radius:8px;background:transparent;color:#5B6474;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ib:hover{background:#F1F3F6;color:#1B2333}
+.tile{text-align:left;border:1px solid #E3E6EB;border-radius:10px;background:#FFFFFF;padding:10px 12px;cursor:pointer;font:inherit;color:#1B2333}
+.tile:hover{border-color:#0F7B5F;background:#F2FAF7}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F4F5F7; font-family: Inter, system-ui, sans-serif; color: #1B2333; font-size: 14px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 12px 24px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="2" width="20" height="24" rx="3" fill="#0F7B5F"></rect><path d="M9 9h10M9 13h10M9 17h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"></path></svg>
+<span style="font-weight: 700; font-size: 17px">Papel</span>
+</div>
+<div style="width: 1px; height: 24px; background: #E3E6EB"></div>
+<input aria-label="Exam title" value="{{h.title}}" onChange="{{hOn.title}}" style="font: inherit; font-size: 15px; font-weight: 600; border: 1px solid transparent; border-radius: 6px; padding: 6px 8px; min-width: 240px; color: #1B2333; background: transparent">
+<span style="font-size: 12px; color: #5B6474">All changes saved</span>
+<div style="flex: 1"></div>
+<div role="group" aria-label="Paper size" style="display: flex; background: #F1F3F6; border-radius: 9px; padding: 3px; gap: 2px">
+<sc-for list="{{papers}}" as="pp" hint-placeholder-count="3"><button type="button" onClick="{{pp.pick}}" title="{{pp.sub}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: {{pp.bg}}; color: {{pp.fg}}; box-shadow: {{pp.sh}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{pp.label}}</button></sc-for>
+</div>
+<button type="button" onClick="{{toggleKey}}" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #1B2333; cursor: pointer"><span style="width: 36px; height: 20px; border-radius: 10px; background: {{keyTrack}}; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 8px; background: #FFFFFF; transform: {{keyKnob}}; transition: transform .15s"></span></span>Answer key</button>
+<button type="button" onClick="{{exportWord}}" style="height: 38px; padding: 0 14px; border: 1px solid #D7DBE2; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #1B2333; cursor: pointer">Export Word</button>
+<button type="button" onClick="{{exportPdf}}" style="height: 38px; padding: 0 16px; border: 0; border-radius: 8px; background: #0F7B5F; font: inherit; font-size: 13px; font-weight: 600; color: #FFFFFF; cursor: pointer">Export PDF</button>
+</header>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start">
+<aside style="flex: 1 1 420px; max-width: 560px; min-width: 0; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 16px">
+<h2 style="margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5B6474; text-transform: uppercase; letter-spacing: .06em">Exam details</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474; grid-column: span 2">School<input class="fld" value="{{h.school}}" onChange="{{hOn.school}}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Subject &amp; grade<input class="fld" value="{{h.subject}}" onChange="{{hOn.subject}}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">School year / term<input class="fld" value="{{h.grade}}" onChange="{{hOn.grade}}"></label>
+</div>
+</section>
+<div style="display: flex; align-items: baseline; justify-content: space-between; padding: 4px 2px 0">
+<h2 style="margin: 0; font-size: 16px; font-weight: 700">Tests</h2>
+<span style="font-size: 13px; color: #5B6474">{{partCount}} tests · {{itemCount}} items · {{totalPts}} pts</span>
+</div>
+<sc-for list="{{edit}}" as="part" hint-placeholder-count="4">
+<section style="background: #FFFFFF; border: 1px solid {{part.bd}}; border-radius: 12px">
+<div style="display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 8px">
+<button type="button" onClick="{{part.onToggle}}" aria-expanded="{{part.isOpen}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 6px; font: inherit; color: #1B2333; text-align: left; cursor: pointer">
+<span style="min-width: 34px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 6px; background: #E6F4EF; color: #0B5E48; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{part.roman}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{part.label}}</span><span style="font-size: 12px; color: #5B6474">{{part.countLabel}} · {{part.ptsLabel}}</span></span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5B6474" stroke-width="2" style="margin-left: auto; transform: {{part.chev}}" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<button type="button" class="ib" aria-label="Move Test {{part.roman}} up" onClick="{{part.onUp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
+<button type="button" class="ib" aria-label="Move Test {{part.roman}} down" onClick="{{part.onDown}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg></button>
+<button type="button" class="ib" aria-label="Delete Test {{part.roman}}" onClick="{{part.onRemove}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path></svg></button>
+</div>
+<sc-if value="{{part.isOpen}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Directions<textarea class="fld" rows="2" value="{{part.instr}}" onChange="{{part.onInstr}}"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Pts / item<input class="fld" type="number" min="1" value="{{part.pts}}" onChange="{{part.onPts}}"></label>
+</div>
+<div><sc-for list="{{part.items}}" as="it" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; padding: 14px 0; border-top: 1px solid #EEF0F3">
+<div style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 14px; background: #F1F3F6; color: #3D4656; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{it.num}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<textarea class="fld" rows="2" aria-label="{{part.qLabel}} {{it.num}}" placeholder="{{part.qPh}}" value="{{it.q}}" onChange="{{it.onQ}}"></textarea>
+<sc-if value="{{part.isMC}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px"><sc-for list="{{it.choices}}" as="ch" hint-placeholder-count="4"><div style="display: flex; gap: 6px; align-items: center"><button type="button" aria-label="Mark choice {{ch.l}} as the answer" onClick="{{ch.pick}}" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; border: 1px solid {{ch.bd}}; background: {{ch.bg}}; color: {{ch.fg}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">{{ch.l}}</button><input class="fld" aria-label="Choice {{ch.l}}" placeholder="Choice {{ch.l}}" value="{{ch.t}}" onChange="{{ch.onT}}"></div></sc-for></div><div style="font-size: 12px; color: #5B6474">Tap a letter to mark the correct answer.</div></sc-if>
+<sc-if value="{{part.isTF}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Answer" style="display: flex; gap: 6px; align-items: center"><span style="font-size: 12px; color: #5B6474; margin-right: 4px">Answer</span><button type="button" onClick="{{it.setTrue}}" style="height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid {{it.tBd}}; background: {{it.tBg}}; color: {{it.tFg}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">TRUE</button><button type="button" onClick="{{it.setFalse}}" style="height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid {{it.fBd}}; background: {{it.fBg}}; color: {{it.fFg}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">FALSE</button></div></sc-if>
+<sc-if value="{{part.isMTF}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Underlined word<input class="fld" placeholder="e.g. Arteries" value="{{it.key}}" onChange="{{it.onKey}}"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Answer: TRUE, or the correct word<input class="fld" value="{{it.ans}}" onChange="{{it.onAns}}"></label></div></sc-if>
+<sc-if value="{{part.isAnsLine}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">{{part.ansLabel}}<input class="fld" value="{{it.ans}}" onChange="{{it.onAns}}"></label></sc-if>
+<sc-if value="{{part.isEnum}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">No. of answers<input class="fld" type="number" min="1" max="10" value="{{it.count}}" onChange="{{it.onCount}}"></label><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #5B6474">Expected answers, comma-separated<input class="fld" value="{{it.ans}}" onChange="{{it.onAns}}"></label></div></sc-if>
+</div>
+<button type="button" class="ib" aria-label="Delete item {{it.num}}" onClick="{{it.onRemove}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path></svg></button>
+</div>
+</sc-for>
+</div>
+<button type="button" onClick="{{part.onAdd}}" style="height: 40px; border: 1px dashed #B8C0CC; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #0F7B5F; cursor: pointer">+ Add item</button>
+</div>
+</sc-if>
+</section>
+</sc-for>
+<section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 16px">
+<h2 style="margin: 0 0 4px; font-size: 15px; font-weight: 700">Add a test</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #5B6474">Each test is numbered and formatted for you — no tabs, no tables to fix.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{addTypes}}" as="t" hint-placeholder-count="8"><button type="button" class="tile" onClick="{{t.add}}"><span style="display: block; font-size: 13px; font-weight: 600">{{t.label}}</span><span style="display: block; font-size: 12px; color: #5B6474; margin-top: 2px">{{t.desc}}</span></button></sc-for>
+</div>
+</section>
+</aside>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 24px 24px 64px; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="width: 100%; max-width: 680px; display: flex; justify-content: space-between; font-size: 12px; color: #5B6474"><span>Live preview — exactly what will print</span><span>{{paperName}}</span></div>
+<div style="width: 100%; max-width: 680px; min-height: {{paperMinH}}; margin: 0 auto; background: #FFFFFF; box-shadow: 0 1px 2px rgba(16,24,40,.08), 0 12px 32px rgba(16,24,40,.10); padding: 52px 56px; box-sizing: border-box; font-family: 'Times New Roman', Times, serif; color: #111111; font-size: 14px; line-height: 1.5; text-align: left">
+<div style="text-align: center">
+<div style="font-size: 13px">{{h.school}}</div>
+<div style="font-size: 17px; font-weight: 700; text-transform: uppercase; margin-top: 2px">{{h.title}}</div>
+<div style="font-size: 13px">{{h.subject}} · {{h.grade}}</div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px 24px; margin: 20px 0 4px; font-size: 13px">
+<div style="display: flex; gap: 6px"><span>Name:</span><span style="flex: 1; border-bottom: 1px solid #111111"></span></div>
+<div style="display: flex; gap: 6px"><span>Score:</span><span style="flex: 1; border-bottom: 1px solid #111111"></span><span>/ {{totalPts}}</span></div>
+<div style="display: flex; gap: 6px"><span>Grade &amp; Section:</span><span style="flex: 1; border-bottom: 1px solid #111111"></span></div>
+<div style="display: flex; gap: 6px"><span>Date:</span><span style="flex: 1; border-bottom: 1px solid #111111"></span></div>
+</div>
+<sc-if value="{{showKey}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 12px; text-align: center; font: 700 11px Arial, sans-serif; color: #B42318; letter-spacing: .12em">ANSWER KEY — TEACHER'S COPY</div></sc-if>
+<sc-for list="{{preview}}" as="part" hint-placeholder-count="3">
+<div style="margin-top: 18px">
+<div style="font-weight: 700">{{part.heading}} <span style="font-weight: 400">({{part.ptsLabel}})</span></div>
+<div style="font-style: italic; margin: 2px 0 10px">Directions: {{part.instr}}</div>
+<sc-if value="{{part.hasBox}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid #111111; padding: 8px 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px"><sc-for list="{{part.box}}" as="b" hint-placeholder-count="4"><span>{{b.w}}</span></sc-for></div></sc-if>
+<sc-if value="{{part.isMC}}" hint-placeholder-val="{{ false }}"><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="3"><div style="display: flex; gap: 6px; margin-bottom: 8px"><span style="display: inline-block; width: 56px; height: 20px; flex-shrink: 0; border-bottom: 1px solid #111111; text-align: center; color: #B42318; font: 700 12px/20px Arial, sans-serif">{{row.key}}</span><div style="flex: 1; min-width: 0"><div>{{row.num}}. {{row.q}}</div><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; padding-left: 18px"><sc-for list="{{row.choices}}" as="ch" hint-placeholder-count="4"><span>{{ch.l}} {{ch.t}}</span></sc-for></div></div></div></sc-for></sc-if>
+<sc-if value="{{part.isSimple}}" hint-placeholder-val="{{ false }}"><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="3"><div style="display: flex; gap: 6px; margin-bottom: 6px"><span style="display: inline-block; min-width: 96px; height: 20px; flex-shrink: 0; border-bottom: 1px solid #111111; text-align: center; color: #B42318; font: 700 12px/20px Arial, sans-serif">{{row.key}}</span><span>{{row.num}}. {{row.q}}</span></div></sc-for></sc-if>
+<sc-if value="{{part.isMTF}}" hint-placeholder-val="{{ false }}"><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="3"><div style="display: flex; gap: 6px; margin-bottom: 6px"><span style="display: inline-block; min-width: 96px; height: 20px; flex-shrink: 0; border-bottom: 1px solid #111111; text-align: center; color: #B42318; font: 700 12px/20px Arial, sans-serif">{{row.key}}</span><span>{{row.num}}. {{row.pre}}<u>{{row.ukey}}</u>{{row.post}}</span></div></sc-for></sc-if>
+<sc-if value="{{part.isMatch}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px">
+<div><div style="font-weight: 700; margin-bottom: 4px; padding-left: 62px">Column A</div><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="4"><div style="display: flex; gap: 6px; margin-bottom: 4px"><span style="display: inline-block; width: 56px; height: 20px; flex-shrink: 0; border-bottom: 1px solid #111111; text-align: center; color: #B42318; font: 700 12px/20px Arial, sans-serif">{{row.key}}</span><span>{{row.num}}. {{row.q}}</span></div></sc-for></div>
+<div><div style="font-weight: 700; margin-bottom: 4px">Column B</div><sc-for list="{{part.colB}}" as="b" hint-placeholder-count="4"><div style="margin-bottom: 4px">{{b.l}} {{b.t}}</div></sc-for></div>
+</div></sc-if>
+<sc-if value="{{part.isEnum}}" hint-placeholder-val="{{ false }}"><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="1"><div style="margin-bottom: 8px"><div>{{row.num}}. {{row.q}}</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 18px; padding: 4px 0 0 18px"><sc-for list="{{row.lines}}" as="ln" hint-placeholder-count="3"><div style="display: flex; gap: 4px"><span>{{ln.n}}.</span><span style="flex: 1; height: 20px; border-bottom: 1px solid #111111; color: #B42318; font: 700 12px/20px Arial, sans-serif; text-align: center">{{ln.a}}</span></div></sc-for></div></div></sc-for></sc-if>
+<sc-if value="{{part.isEssay}}" hint-placeholder-val="{{ false }}"><sc-for list="{{part.rows}}" as="row" hint-placeholder-count="1"><div style="margin-bottom: 8px"><div>{{row.num}}. {{row.q}} ({{row.pts}} pts)</div><sc-for list="{{row.ruled}}" as="ln" hint-placeholder-count="4"><div style="height: 26px; border-bottom: 1px solid #9AA0A6; margin-left: 18px"></div></sc-for></div></sc-for></sc-if>
+</div>
+</sc-for>
+</div>
+
+</main>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #1B2333; color: #FFFFFF; padding: 12px 18px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 10">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+var TYPES = [
+  {id:'mc', label:'Multiple Choice', head:'MULTIPLE CHOICE', code:'MC', desc:'Choose the best answer from a–d'},
+  {id:'tf', label:'True or False', head:'TRUE OR FALSE', code:'TF', desc:'Write TRUE or FALSE'},
+  {id:'mtf', label:'Modified True or False', head:'MODIFIED TRUE OR FALSE', code:'MTF', desc:'If false, correct the underlined word'},
+  {id:'id', label:'Identification', head:'IDENTIFICATION', code:'ID', desc:'Write the term being described'},
+  {id:'idbox', label:'Identification (Word Box)', head:'IDENTIFICATION', code:'ID+', desc:'Pick answers from a box of choices'},
+  {id:'match', label:'Matching Type', head:'MATCHING TYPE', code:'MT', desc:'Pair Column A with Column B'},
+  {id:'enum', label:'Enumeration', head:'ENUMERATION', code:'EN', desc:'List the items asked for'},
+  {id:'essay', label:'Essay', head:'ESSAY', code:'ES', desc:'Answer in sentences or a paragraph'}
+];
+var TYPE_BY = {}; TYPES.forEach(function(t){ TYPE_BY[t.id] = t; });
+var DEF = {
+  mc:'Read each question carefully. Write the letter of the correct answer on the blank before each number.',
+  tf:'Write TRUE if the statement is correct and FALSE if it is not.',
+  mtf:'Write TRUE if the statement is correct. If it is false, write the word that should replace the underlined word.',
+  id:'Identify what is being described. Write your answer on the blank before each number.',
+  idbox:'Choose your answer from the box below. Write it on the blank before each number.',
+  match:'Match the items in Column A with those in Column B. Write the letter of the correct answer on the blank.',
+  enum:'Enumerate what is being asked.',
+  essay:'Answer the following in three to five sentences.'
+};
+var QPH = {mc:'Type the question…', tf:'Type a statement…', mtf:'Type a statement, then name its underlined word below…', id:'Describe the term students should identify…', idbox:'Describe the term students should identify…', match:'Column A item, e.g. Lungs', enum:'What should students enumerate?', essay:'Type the essay prompt…'};
+var ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+var LET = 'abcdefghijklmnopqrstuvwxyz';
+var UIDN = 1;
+function uid(){ return 't' + (UIDN++); }
+function blankItem(type){
+  if (type === 'mc') return {q:'', choices:['','','',''], ans:0};
+  if (type === 'tf') return {q:'', ans:'TRUE'};
+  if (type === 'mtf') return {q:'', key:'', ans:'TRUE'};
+  if (type === 'enum') return {q:'', count:3, ans:''};
+  return {q:'', ans:''};
+}
+function newPart(type, n){
+  var items = []; for (var i = 0; i < (n || 3); i++) items.push(blankItem(type));
+  return {id:uid(), type:type, instr:DEF[type], pts:type === 'essay' ? 5 : 1, items:items};
+}
+function mk(type, items, pts){ return {id:uid(), type:type, instr:DEF[type], pts:pts || 1, items:items}; }
+function sampleParts(){
+  return [
+    mk('mc', [
+      {q:'Which part of the plant makes food through photosynthesis?', choices:['Roots','Stem','Leaves','Flowers'], ans:2},
+      {q:'What do you call a mixture whose parts can no longer be distinguished?', choices:['Heterogeneous mixture','Homogeneous mixture','Suspension','Colloid'], ans:1},
+      {q:'Which organ pumps blood throughout the body?', choices:['Lungs','Brain','Heart','Kidneys'], ans:2}
+    ]),
+    mk('tf', [
+      {q:'The Sun is a star.', ans:'TRUE'},
+      {q:'Plants take in oxygen to make their food.', ans:'FALSE'},
+      {q:'Water boils at 100 °C at sea level.', ans:'TRUE'}
+    ]),
+    mk('mtf', [
+      {q:'The human heart has four chambers.', key:'four', ans:'TRUE'},
+      {q:'Arteries carry blood back to the heart.', key:'Arteries', ans:'Veins'},
+      {q:'The smallest unit of life is the organ.', key:'organ', ans:'cell'}
+    ]),
+    mk('idbox', [
+      {q:'The process by which liquid water changes into vapor.', ans:'Evaporation'},
+      {q:'The force that pulls objects toward the center of the Earth.', ans:'Gravity'},
+      {q:'The layer of gases surrounding the Earth.', ans:'Atmosphere'},
+      {q:'Animals that eat only plants.', ans:'Herbivores'}
+    ]),
+    mk('match', [
+      {q:'Lungs', ans:'Exchange of gases'},
+      {q:'Stomach', ans:'Breaks down food'},
+      {q:'Kidneys', ans:'Filter wastes from the blood'},
+      {q:'Brain', ans:'Controls body activities'}
+    ]),
+    mk('enum', [ {q:'Give the three states of matter.', count:3, ans:'Solid, Liquid, Gas'} ]),
+    mk('essay', [ {q:'Why is it important to protect our forests? Give at least two reasons.', ans:''} ], 5)
+  ];
+}
+function defaultHeader(){ return {school:'San Isidro Elementary School', title:'First Quarterly Examination', subject:'Science 6', grade:'S.Y. 2026–2027'}; }
+var PAPER = {
+  short:{label:'Short', sub:'8.5 × 11 in', h:880},
+  long:{label:'Long', sub:'8.5 × 13 in', h:1040},
+  a4:{label:'A4', sub:'210 × 297 mm', h:962}
+};
+function flags(type){
+  return {isMC:type === 'mc', isTF:type === 'tf', isMTF:type === 'mtf', isMatch:type === 'match', isEnum:type === 'enum', isEssay:type === 'essay',
+    isIdLike:type === 'id' || type === 'idbox', isSimple:type === 'tf' || type === 'id' || type === 'idbox', isAnsLine:type === 'id' || type === 'idbox' || type === 'match'};
+}
+function ph(s, f){ return s && String(s).trim() ? s : f; }
+function splitKey(q, key){
+  var i = key ? q.indexOf(key) : -1;
+  if (i < 0) return {pre:q, ukey:'', post:''};
+  return {pre:q.slice(0, i), ukey:key, post:q.slice(i + key.length)};
+}
+function partPts(p){
+  var per = p.pts || 1;
+  if (p.type === 'enum') return p.items.reduce(function(a, it){ return a + (it.count || 3); }, 0) * per;
+  return p.items.length * per;
+}
+function buildPreview(parts, showKey, continuous){
+  var n = 0, total = 0;
+  var out = parts.map(function(p, pi){
+    var f = flags(p.type), t = TYPE_BY[p.type], rows = [], colB = [], box = [], order = [];
+    if (f.isMatch){
+      order = p.items.map(function(_, i){ return i; }).sort(function(a, b){ return (p.items[a].ans || '').localeCompare(p.items[b].ans || ''); });
+      colB = order.map(function(i, pos){ return {l:LET[pos].toUpperCase() + '.', t:ph(p.items[i].ans, '[match]')}; });
+    }
+    if (p.type === 'idbox') box = p.items.map(function(it){ return it.ans; }).filter(Boolean).sort(function(a, b){ return a.localeCompare(b); }).map(function(w){ return {w:w}; });
+    p.items.forEach(function(it, i){
+      n++;
+      var r = {num:continuous ? n : i + 1, q:ph(it.q, '[Type a question]'), key:''};
+      if (f.isMC){ r.key = showKey ? LET[it.ans] : ''; r.choices = it.choices.map(function(c, ci){ return {l:LET[ci] + '.', t:ph(c, '[choice]')}; }); }
+      else if (f.isMTF){ var s = splitKey(r.q, it.key); r.pre = s.pre; r.ukey = s.ukey; r.post = s.post; r.key = showKey ? it.ans : ''; }
+      else if (f.isMatch){ r.key = showKey ? LET[order.indexOf(i)].toUpperCase() : ''; }
+      else if (f.isEnum){ var a = (it.ans || '').split(','); r.lines = []; for (var k = 0; k < (it.count || 3); k++) r.lines.push({n:k + 1, a:showKey ? (a[k] || '').trim() : ''}); }
+      else if (f.isEssay){ r.ruled = [{}, {}, {}, {}]; r.pts = p.pts || 5; }
+      else { r.key = showKey ? it.ans : ''; }
+      rows.push(r);
+    });
+    var pts = partPts(p); total += pts;
+    return Object.assign({id:p.id, roman:ROMAN[pi], heading:'TEST ' + ROMAN[pi] + '. ' + t.head, label:t.label, instr:p.instr, pts:pts,
+      ptsLabel:pts + (pts === 1 ? ' point' : ' points'), rows:rows, colB:colB, box:box, hasBox:box.length > 0}, f);
+  });
+  return {parts:out, total:total, items:n};
+}
+function ops(c){
+  function P(){ return c.state.parts; }
+  function set(parts){ c.setState({parts:parts}); }
+  function mapPart(id, fn){ set(P().map(function(p){ return p.id === id ? fn(p) : p; })); }
+  function withItems(p, items){ return Object.assign({}, p, {items:items}); }
+  return {
+    addPart:function(type, n){ var np = newPart(type, n); set(P().concat([np])); return np; },
+    removePart:function(id){ set(P().filter(function(p){ return p.id !== id; })); },
+    move:function(id, d){ var a = P().slice(), i = a.findIndex(function(p){ return p.id === id; }), j = i + d; if (j < 0 || j >= a.length) return; var t = a[i]; a[i] = a[j]; a[j] = t; set(a); },
+    setPart:function(id, patch){ mapPart(id, function(p){ return Object.assign({}, p, patch); }); },
+    addItem:function(id){ mapPart(id, function(p){ return withItems(p, p.items.concat([blankItem(p.type)])); }); },
+    removeItem:function(id, i){ mapPart(id, function(p){ return withItems(p, p.items.filter(function(_, k){ return k !== i; })); }); },
+    setItem:function(id, i, patch){ mapPart(id, function(p){ return withItems(p, p.items.map(function(it, k){ return k === i ? Object.assign({}, it, patch) : it; })); }); },
+    setChoice:function(id, i, ci, v){ mapPart(id, function(p){ return withItems(p, p.items.map(function(it, k){ if (k !== i) return it; var ch = it.choices.slice(); ch[ci] = v; return Object.assign({}, it, {choices:ch}); })); }); },
+    resize:function(id, n){ mapPart(id, function(p){ var items = p.items.slice(0, Math.max(1, n)); while (items.length < n) items.push(blankItem(p.type)); return withItems(p, items); }); }
+  };
+}
+function editModel(c, o, pv, th){
+  var parts = c.state.parts;
+  return parts.map(function(p, pi){
+    var f = flags(p.type), t = TYPE_BY[p.type], v = pv[pi];
+    var filled = p.items.filter(function(it){ return it.q && it.q.trim(); }).length;
+    return Object.assign({
+      id:p.id, roman:ROMAN[pi], label:t.label, code:t.code, heading:v.heading, ptsLabel:v.ptsLabel, box:v.box, hasBox:v.hasBox, colB:v.colB,
+      instr:p.instr, pts:p.pts, ptsTotal:v.pts, count:p.items.length, filled:filled, filledLabel:filled + ' of ' + p.items.length + ' written',
+      countLabel:p.items.length + (p.items.length === 1 ? ' item' : ' items'),
+      qLabel:f.isMatch ? 'Column A' : (f.isTF || f.isMTF ? 'Statement' : (f.isIdLike ? 'Description' : 'Question')),
+      ansLabel:f.isMatch ? 'Column B — its match' : 'Answer', qPh:QPH[p.type],
+      onInstr:function(e){ o.setPart(p.id, {instr:e.target.value}); },
+      onPts:function(e){ o.setPart(p.id, {pts:Math.max(1, parseInt(e.target.value, 10) || 1)}); },
+      onRemove:function(){ o.removePart(p.id); },
+      onUp:function(){ o.move(p.id, -1); }, onDown:function(){ o.move(p.id, 1); },
+      onAdd:function(){ o.addItem(p.id); },
+      onMore:function(){ o.resize(p.id, p.items.length + 1); },
+      onLess:function(){ if (p.items.length > 1) o.resize(p.id, p.items.length - 1); },
+      items:p.items.map(function(it, i){
+        var isT = it.ans === 'TRUE', isF = it.ans === 'FALSE';
+        return {
+          num:i + 1, q:it.q, ans:it.ans, key:it.key || '', count:it.count || 3, keyLetter:f.isMC ? LET[it.ans] : '',
+          tBg:isT ? th.onBg : th.offBg, tFg:isT ? th.onFg : th.offFg, tBd:isT ? th.onBd : th.offBd,
+          fBg:isF ? th.onBg : th.offBg, fFg:isF ? th.onFg : th.offFg, fBd:isF ? th.onBd : th.offBd,
+          onQ:function(e){ o.setItem(p.id, i, {q:e.target.value}); },
+          onAns:function(e){ o.setItem(p.id, i, {ans:e.target.value}); },
+          onKey:function(e){ o.setItem(p.id, i, {key:e.target.value}); },
+          onCount:function(e){ o.setItem(p.id, i, {count:Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1))}); },
+          setTrue:function(){ o.setItem(p.id, i, {ans:'TRUE'}); }, setFalse:function(){ o.setItem(p.id, i, {ans:'FALSE'}); },
+          toggleTF:function(){ o.setItem(p.id, i, {ans:isT ? 'FALSE' : 'TRUE'}); },
+          onRemove:function(){ o.removeItem(p.id, i); },
+          choices:f.isMC ? it.choices.map(function(ch, ci){
+            var on = it.ans === ci;
+            return {l:LET[ci], t:ch, bg:on ? th.onBg : th.offBg, fg:on ? th.onFg : th.offFg, bd:on ? th.onBd : th.offBd,
+              onT:function(e){ o.setChoice(p.id, i, ci, e.target.value); }, pick:function(){ o.setItem(p.id, i, {ans:ci}); }};
+          }) : []
+        };
+      })
+    }, f);
+  });
+}
+function common(c, pv, th){
+  var s = c.state;
+  function hf(k){ return function(e){ var h = Object.assign({}, c.state.h); h[k] = e.target.value; c.setState({h:h}); }; }
+  function toast(msg){ c.setState({toast:msg}); clearTimeout(c._tt); c._tt = setTimeout(function(){ c.setState({toast:''}); }, 2800); }
+  var paperName = PAPER[s.paper].label + ' (' + PAPER[s.paper].sub + ')';
+  return {
+    preview:pv.parts, totalPts:pv.total, itemCount:pv.items, partCount:pv.parts.length, h:s.h,
+    hOn:{school:hf('school'), title:hf('title'), subject:hf('subject'), grade:hf('grade')},
+    showKey:s.showKey, paperMinH:PAPER[s.paper].h + 'px', paperName:paperName,
+    toggleKey:function(){ c.setState({showKey:!c.state.showKey}); },
+    keyTrack:s.showKey ? th.onBg : '#C9CED6', keyKnob:s.showKey ? 'translateX(16px)' : 'none',
+    papers:Object.keys(PAPER).map(function(k){ var on = s.paper === k; return {label:PAPER[k].label, sub:PAPER[k].sub, pick:function(){ c.setState({paper:k}); },
+      bg:on ? th.segOnBg : th.segOffBg, fg:on ? th.segOnFg : th.segOffFg, bd:on ? th.segOnBd : th.segOffBd, sh:on ? '0 1px 2px rgba(16,24,40,.12)' : 'none'}; }),
+    exportPdf:function(){ toast('Preparing PDF · ' + paperName + (c.state.showKey ? ' · with answer key' : '') + ' (prototype)'); },
+    exportWord:function(){ toast('Preparing Word file (.docx) · ' + paperName + ' (prototype)'); },
+    toast:s.toast || '', hasToast:!!s.toast, notify:toast
+  };
+}
+
+class Component extends DCLogic {
+  constructor(props){ super(props); var parts = sampleParts(); this.state = {parts:parts, h:defaultHeader(), open:parts[0].id, paper:'short', showKey:false, toast:''}; }
+  renderVals(){
+    var c = this, s = this.state, o = ops(this);
+    var th = {onBg:'#0F7B5F', onFg:'#FFFFFF', onBd:'#0F7B5F', offBg:'#FFFFFF', offFg:'#3D4656', offBd:'#D7DBE2', segOnBg:'#FFFFFF', segOnFg:'#1B2333', segOnBd:'transparent', segOffBg:'transparent', segOffFg:'#5B6474', segOffBd:'transparent'};
+    var pv = buildPreview(s.parts, s.showKey, false);
+    var edit = editModel(this, o, pv.parts, th).map(function(p){
+      var open = s.open === p.id;
+      return Object.assign(p, {isOpen:open, chev:open ? 'rotate(180deg)' : 'none', bd:open ? '#9FD3C2' : '#E3E6EB', onToggle:function(){ c.setState({open:open ? null : p.id}); }});
+    });
+    return Object.assign(common(this, pv, th), {
+      edit:edit,
+      addTypes:TYPES.map(function(t){ return {label:t.label, desc:t.desc, add:function(){ var np = o.addPart(t.id, 3); c.setState({open:np.id}); }}; })
+    });
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  /* The printed page: body text is Times, answer-key text is Arial. */
+  --font-paper: "Times New Roman", Times, serif;
+  --font-key: Arial, Helvetica, sans-serif;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-strong: var(--brand-strong);
+  --color-paper-ink: var(--paper-ink);
+  --color-paper-rule: var(--paper-rule);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Papel palette — see CLAUDE.md §3 */
+:root {
+  --background: #f4f5f7;
+  --foreground: #1b2333; /* ink */
+  --card: #ffffff;
+  --card-foreground: #1b2333;
+  --popover: #ffffff;
+  --popover-foreground: #1b2333;
+  --primary: #0f7b5f; /* accent green */
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
+  --secondary-foreground: #1b2333;
+  --muted: #f1f3f6;
+  --muted-foreground: #5b6474;
+  --accent: #f2faf7;
+  --accent-foreground: #0b5e48;
+  --destructive: #b42318; /* answer-key red */
+  --border: #e3e6eb;
+  --input: #d7dbe2;
+  --ring: #0f7b5f;
+  --radius: 0.5rem;
+
+  --brand-soft: #e6f4ef;
+  --brand-strong: #0b5e48;
+  --paper-ink: #111111;
+  --paper-rule: #9aa0a6;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  /* Nothing but the sheet may end up on the paper. Popovers, menus and other portalled UI render
+     next to #root, so an open one would otherwise print (and change the page breaks). */
+  body > :not(#root) {
+    display: none !important;
+  }
+  /* Toasts must never end up on the paper. */
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-sm text-foreground antialiased;
+  }
+}
